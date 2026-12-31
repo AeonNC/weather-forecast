@@ -97,12 +97,6 @@ SECURE_HSTS_SECONDS            = 3600
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
 
-FCM_SERVER_KEY       = os.environ.get("FCM_SERVER_KEY", "")
-WEATHER_API_KEY      = os.environ.get("WEATHER_API_KEY", "")
-WEATHER_API_BASE_URL = os.environ.get(
-    "WEATHER_API_BASE_URL", "https://api.openweathermap.org/data/2.5"
-)
-
 LOGGING = {
     "version":                  1,
     "disable_existing_loggers": False,

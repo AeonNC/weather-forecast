@@ -58,7 +58,10 @@ async function loadAll() {
     try {
         const url = `/api/weather/full/?lat=${State.lat}&lon=${State.lon}&units=${State.units}`;
         const r = await fetch(url);
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (!r.ok) {
+            const body = await r.json().catch(() => ({}));
+            throw new Error(body.error || `HTTP ${r.status}`);
+        }
         const d = await r.json();
         State.data = d;
         persistCache(d);
@@ -68,6 +71,7 @@ async function loadAll() {
     } catch (err) {
         console.error('loadAll error:', err);
         loadFromCache();
+        document.getElementById('cityName').textContent = err.message;
     } finally {
         showLoading(false);
     }

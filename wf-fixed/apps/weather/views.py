@@ -1,4 +1,7 @@
 import logging
+import time
+
+import httpx
 from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -30,6 +33,19 @@ def dashboard(request):
     return render(request, 'dashboard.html', {
         'OWM_KEY': '',  # exposed only for tile layer; sensitive key kept server-side
     })
+
+
+RATE_LIMIT_MESSAGE = 'The weather provider limit has been reached. Please try again later.'
+
+
+def upcoming_hours(hourly, tz_offset, count=24, now=None):
+    """Next `count` hours, starting with the current one.
+
+    Hourly `dt` values are local wall-clock times stored as if they were UTC,
+    so "now" has to be shifted by the location's offset before comparing.
+    """
+    local_now = (time.time() if now is None else now) + tz_offset
+    return [h for h in hourly if h['dt'] > local_now - 3600][:count]
 
 
 # ── Full composite endpoint ───────────────────────────────────────────────
@@ -65,11 +81,16 @@ class FullWeatherAPIView(APIView):
             return Response({
                 'current':   current,
                 'daily':     daily,
-                'hourly':    hourly[:24],
+                'hourly':    upcoming_hours(hourly, raw.get('timezone_offset', 0)),
                 'alerts':    alerts,
                 'aqi':       aqi,
                 'lifestyle': lifestyle,
             })
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == 429:
+                return Response({'error': RATE_LIMIT_MESSAGE}, status=503)
+            logger.exception('FullWeatherAPIView error')
+            return Response({'error': 'Failed to fetch weather data'}, status=502)
         except Exception:
             logger.exception('FullWeatherAPIView error')
             return Response({'error': 'Failed to fetch weather data'}, status=500)
