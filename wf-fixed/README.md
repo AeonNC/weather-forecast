@@ -72,8 +72,8 @@ Browser
 ### 1 — Clone & install
 
 ```bash
-git clone https://github.com/yourusername/weather-forecast.git
-cd weather-forecast
+git clone https://github.com/AeonNC/weather-forecast.git
+cd weather-forecast/wf-fixed
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
